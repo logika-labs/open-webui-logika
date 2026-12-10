@@ -1,0 +1,23 @@
+{
+  "logika": {
+    "PreToolUse": [
+      {
+        "matcher": "write_to_file|replace_file_content|multi_replace_file_content|sed_file|notebook_edit|run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "logika hook pre-tool-use antigravity",
+            "timeout": 900
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "logika hook stop antigravity",
+        "timeout": 900
+      }
+    ]
+  }
+}
