@@ -65,6 +65,7 @@ def get_firecrawl_retry_delay(headers: Any, attempt: int) -> float:
     if retry_after:
         try:
             return min(10.0, max(0.0, float(retry_after)))
+        # logika: legacy[swallowed-exception]
         except (TypeError, ValueError):
             pass
 

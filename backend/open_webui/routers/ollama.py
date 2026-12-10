@@ -38,6 +38,7 @@ from open_webui.utils.audit import set_audit_model
 from open_webui.utils.auth import get_admin_user, get_verified_user
 from open_webui.utils.headers import get_headers_and_cookies
 from open_webui.utils.json_codec import JSONCodec
+from open_webui.utils import logika
 from open_webui.utils.misc import calculate_sha256
 from open_webui.utils.model_ids import strip_provider_model_prefix
 from open_webui.utils.payload import (
@@ -112,6 +113,8 @@ async def send_request(
         session = await get_session()
 
         headers, cookies = await get_headers_and_cookies(request, url, key, api_config, metadata, user=user)
+        # Ollama's inference span joins this request's trace.
+        headers = logika.inject(dict(headers or {}))
 
         r = await session.request(
             method,
@@ -1193,17 +1196,18 @@ async def generate_chat_completion(
     prefix_id = api_config.get('prefix_id')
     payload['model'] = strip_provider_model_prefix(payload['model'], prefix_id)
 
-    return await send_request(
-        f'{url}/api/chat',
-        payload=JSONCodec.dumps(payload),
-        key=get_api_key(url_idx, url, api_configs),
-        user=user,
-        stream=form_data.stream,
-        content_type='application/x-ndjson',
-        metadata=metadata,
-        api_config=api_config,
-        request=request,
-    )
+    with logika.tracer.start_as_current_span('ollama_request', attributes=logika.ollama_attributes(payload, metadata)):
+        return await send_request(
+            f'{url}/api/chat',
+            payload=JSONCodec.dumps(payload),
+            key=get_api_key(url_idx, url, api_configs),
+            user=user,
+            stream=form_data.stream,
+            content_type='application/x-ndjson',
+            metadata=metadata,
+            api_config=api_config,
+            request=request,
+        )
 
 
 # TODO: we should update this part once Ollama supports other types

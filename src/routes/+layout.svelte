@@ -53,6 +53,7 @@
 	import 'tippy.js/dist/tippy.css';
 
 	import { getBackendConfig, getModels, getVersion } from '$lib/apis';
+	import { startLogika } from '$lib/logika';
 	import { getSessionUser, updateUserTimezone, userSignOut } from '$lib/apis/auths';
 	import { getAllTags } from '$lib/apis/chats';
 	import { isTemporaryChatId } from '$lib/utils/chatId';
@@ -1149,6 +1150,7 @@
 			}
 			console.error('Error loading backend config:', error);
 		}
+		void startLogika(backendConfig?.logika, backendConfig?.version ?? APP_VERSION);
 		// Initialize i18n even if we didn't get a backend config,
 		// so `/error` can show something that's not `undefined`.
 

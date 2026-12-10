@@ -109,8 +109,10 @@ try:
             if item.is_file() or item.is_symlink():
                 try:
                     item.unlink()
+                # logika: legacy[swallowed-exception]
                 except Exception as e:
                     pass
+# logika: legacy[swallowed-exception]
 except Exception as e:
     pass
 
@@ -351,6 +353,7 @@ if _openai_api_configs:
 OPENAI_API_KEY = ''
 try:
     OPENAI_API_KEY = OPENAI_API_KEYS[OPENAI_API_BASE_URLS.index('https://api.openai.com/v1')]
+# logika: legacy[swallowed-exception]
 except Exception:
     pass
 OPENAI_API_BASE_URL = 'https://api.openai.com/v1'

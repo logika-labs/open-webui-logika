@@ -779,6 +779,7 @@ class MinerULoader:
             if tmp_zip_path:
                 try:
                     os.unlink(tmp_zip_path)
+                # logika: legacy[swallowed-exception]
                 except FileNotFoundError:
                     pass
                 except Exception as e:

@@ -789,6 +789,7 @@ async def preview_skill_import(
             try:
                 await authorized_skill(existing.id, user, 'write', db)
                 writable = True
+            # logika: legacy[swallowed-exception]
             except HTTPException:
                 pass
         results.append(

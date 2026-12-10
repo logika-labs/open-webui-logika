@@ -1240,6 +1240,7 @@ export async function pptxToImages(
 						try {
 							const img = await loadImage(dataUri);
 							ctx.drawImage(img, x, y, w, h);
+						// logika: legacy[swallowed-exception]
 						} catch {
 							// Skip images that fail to load
 						}

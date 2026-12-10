@@ -230,10 +230,12 @@ class ValkeyClient(VectorDBBase):
         """Close both GLIDE clients, flushing in-flight requests."""
         try:
             self.client.close()
+        # logika: legacy[swallowed-exception]
         except Exception:
             pass
         try:
             self.batch_client.close()
+        # logika: legacy[swallowed-exception]
         except Exception:
             pass
 
@@ -428,6 +430,7 @@ class ValkeyClient(VectorDBBase):
                 if dim_raw is not None:
                     try:
                         existing = int(dim_raw)
+                    # logika: legacy[swallowed-exception]
                     except (ValueError, TypeError):
                         pass
             break

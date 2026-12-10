@@ -75,6 +75,7 @@ async def get_anthropic_models(url: str, key: str, user: UserModel = None) -> di
                         res = await response.json()
                         if 'error' in res:
                             error_detail = f'External Error: {res["error"]}'
+                    # logika: legacy[swallowed-exception]
                     except Exception:
                         pass
                     return {'object': 'list', 'data': [], 'error': error_detail}
@@ -900,6 +901,7 @@ async def convert_chat_completions_stream_to_anthropic(
                                         'index': tool['block_index'],
                                     }
                                     yield f'event: content_block_stop\ndata: {JSONCodec.dumps(block_stop)}\n\n'.encode()
+                                # logika: legacy[swallowed-exception]
                                 except (JSONCodec.JSONDecodeError, ValueError):
                                     pass
 

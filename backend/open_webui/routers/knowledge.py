@@ -2100,6 +2100,7 @@ async def sync_knowledge_cleanup(
             await ASYNC_VECTOR_DB_CLIENT.delete(collection_name=id, filter={'file_id': file_id})
             if file.hash:
                 await ASYNC_VECTOR_DB_CLIENT.delete(collection_name=id, filter={'hash': file.hash})
+        # logika: legacy[swallowed-exception]
         except Exception:
             pass
 

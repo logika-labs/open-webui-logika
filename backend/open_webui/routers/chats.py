@@ -548,6 +548,7 @@ async def get_session_user_chat_usage_stats(
                             'created_at': chat.created_at,
                         }
                     )
+                # logika: legacy[swallowed-exception]
                 except Exception as e:
                     pass
 

@@ -165,6 +165,7 @@ export class Conversation {
 			if (!window.isSecureContext || !connected(socket)) throw new Error();
 			const result = await request(socket, intent.action, { channel, ...intent });
 			if (this.stopped) {
+				// logika: legacy[swallowed-exception]
 				void request(socket, 'leave', {
 					channel,
 					session: result.session,
@@ -484,6 +485,7 @@ export class Conversation {
 		this.typingTimers.clear();
 		this.lastTyping = undefined;
 		if (this.view && this.participation && connected(this.socket)) {
+			// logika: legacy[swallowed-exception]
 			void request(this.socket, 'leave', {
 				channel: this.channel,
 				session: this.view.session,

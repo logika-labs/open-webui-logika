@@ -12,7 +12,10 @@ const { notices, licensesText } = await resolveThirdPartyNotices();
 
 export default defineConfig({
 	resolve: {
-		conditions: ['onnxruntime-web-use-extern-wasm']
+		conditions: ['onnxruntime-web-use-extern-wasm'],
+		// Logika's enhancer, linked from its source, would otherwise bring its own copy of the OpenTelemetry API, and
+		// the app's spans would not reach the provider it installs.
+		dedupe: ['@opentelemetry/api']
 	},
 	plugins: [
 		sveltekit(),

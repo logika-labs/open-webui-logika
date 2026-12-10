@@ -364,6 +364,7 @@ async def set_tool_servers_config(
 
             try:
                 request.app.state.oauth_client_manager.remove_client(client_key)
+            # logika: legacy[swallowed-exception]
             except Exception:
                 pass
 
@@ -518,6 +519,7 @@ async def verify_machine_connection(request: Request, form_data: MachineConnecti
                 ) as resp:
                     if resp.ok:
                         return {'status': True, 'type': 'orchestrator'}
+            # logika: legacy[swallowed-exception]
             except Exception:
                 pass
 
@@ -528,6 +530,7 @@ async def verify_machine_connection(request: Request, form_data: MachineConnecti
                 ) as resp:
                     if resp.ok:
                         return {'status': True, 'type': 'terminal'}
+            # logika: legacy[swallowed-exception]
             except Exception:
                 pass
 
@@ -606,6 +609,7 @@ async def verify_tool_servers_config(request: Request, form_data: ToolServerConn
 
                                 if oauth_token:
                                     token = oauth_token.get('access_token', '')
+                        # logika: legacy[swallowed-exception]
                         except Exception as e:
                             pass
                     if token:
@@ -650,6 +654,7 @@ async def verify_tool_servers_config(request: Request, form_data: ToolServerConn
                         if oauth_token:
                             token = oauth_token.get('access_token', '')
 
+                # logika: legacy[swallowed-exception]
                 except Exception as e:
                     pass
 

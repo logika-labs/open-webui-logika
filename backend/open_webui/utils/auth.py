@@ -336,6 +336,7 @@ async def get_token_user(
                     # No iat means legacy token — reject since we can't verify issue time
                     if token_iat is None or token_iat <= revoked_at_ts:
                         return None
+                # logika: legacy[swallowed-exception]
                 except (ValueError, TypeError):
                     pass
     except (RedisClusterException, RedisError) as e:
@@ -460,9 +461,13 @@ async def get_current_user(
 
             current_span = trace.get_current_span()
             if current_span:
+                # logika: legacy[undeclared-attribute]
                 current_span.set_attribute('client.user.id', user.id)
+                # logika: legacy[undeclared-attribute]
                 current_span.set_attribute('client.user.email', user.email)
+                # logika: legacy[undeclared-attribute]
                 current_span.set_attribute('client.user.role', user.role)
+                # logika: legacy[undeclared-attribute]
                 current_span.set_attribute('client.auth.type', 'api_key')
 
         # Scope-backed, so outer middleware (audit) can reuse the resolved user
@@ -502,9 +507,13 @@ async def get_current_user(
 
                     current_span = trace.get_current_span()
                     if current_span:
+                        # logika: legacy[undeclared-attribute]
                         current_span.set_attribute('client.user.id', user.id)
+                        # logika: legacy[undeclared-attribute]
                         current_span.set_attribute('client.user.email', user.email)
+                        # logika: legacy[undeclared-attribute]
                         current_span.set_attribute('client.user.role', user.role)
+                        # logika: legacy[undeclared-attribute]
                         current_span.set_attribute('client.auth.type', 'jwt')
 
                 # Refresh the user's last active timestamp
@@ -590,9 +599,13 @@ async def get_current_user_by_api_key(request, api_key: str):
 
         current_span = trace.get_current_span()
         if current_span:
+            # logika: legacy[undeclared-attribute]
             current_span.set_attribute('client.user.id', user.id)
+            # logika: legacy[undeclared-attribute]
             current_span.set_attribute('client.user.email', user.email)
+            # logika: legacy[undeclared-attribute]
             current_span.set_attribute('client.user.role', user.role)
+            # logika: legacy[undeclared-attribute]
             current_span.set_attribute('client.auth.type', 'api_key')
 
     await Users.update_last_active_by_id(user.id)

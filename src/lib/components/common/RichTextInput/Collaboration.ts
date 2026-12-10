@@ -81,6 +81,7 @@ export class SocketIOCollaborationProvider {
 						state.binding.mapping
 					) ?? position;
 			}
+		// logika: legacy[swallowed-exception]
 		} catch {
 			// A replaced document can no longer resolve the old relative cursor.
 		}

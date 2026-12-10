@@ -20,6 +20,7 @@ from uuid import uuid4
 from aiocache import cached
 from fastapi import HTTPException, Request
 from fastapi.responses import HTMLResponse, JSONResponse
+from open_webui.utils import logika
 from open_webui.utils.machines import is_machine_ref, machine_id_of, strip_machine_prefix
 from open_webui.config import (
     CACHE_DIR,
@@ -472,6 +473,7 @@ def get_citation_source_from_tool_result(
     try:
         try:
             tool_result = JSONCodec.loads(tool_result)
+        # logika: legacy[swallowed-exception]
         except (JSONCodec.JSONDecodeError, TypeError):
             pass  # keep tool_result as-is (e.g. fetch_url returns plain text)
         if isinstance(tool_result, dict) and 'error' in tool_result:
@@ -1096,6 +1098,7 @@ async def process_tool_result(
                         if isinstance(text, str):
                             try:
                                 text = JSONCodec.loads(text)
+                            # logika: legacy[swallowed-exception]
                             except JSONCodec.JSONDecodeError:
                                 pass
                         tool_response.append(text)
@@ -1123,6 +1126,7 @@ async def process_tool_result(
                         if isinstance(text, str) and text:
                             try:
                                 text = JSONCodec.loads(text)
+                            # logika: legacy[swallowed-exception]
                             except JSONCodec.JSONDecodeError:
                                 pass
                             tool_response.append(text)
@@ -1983,6 +1987,7 @@ async def chat_completion_files_handler(
                     queries_response = {'queries': [queries_response]}
 
                 queries = queries_response.get('queries', [])
+            # logika: legacy[swallowed-exception]
             except Exception:
                 pass
 
@@ -2560,6 +2565,7 @@ async def process_chat_payload(request, form_data, user, metadata, model):
             form_data = await apply_system_prompt_to_body(
                 system_message.get('content'), form_data, metadata, user, replace=True
             )  # Required to handle system prompt variables
+        # logika: legacy[swallowed-exception]
         except Exception:
             pass
 
@@ -3021,6 +3027,7 @@ async def process_chat_payload(request, form_data, user, metadata, model):
                                     client, _ = result
                                     try:
                                         await client.disconnect()
+                                    # logika: legacy[swallowed-exception]
                                     except asyncio.CancelledError:
                                         pass
                                     except Exception as e:
@@ -3439,6 +3446,7 @@ async def preload_skills(messages: list[dict], skill_ids: set[str], tool: dict |
             if function.get('name') == 'view_skill' and call.get('id') in completed:
                 try:
                     loaded.add(JSONCodec.loads(function.get('arguments', '{}')).get('id'))
+                # logika: legacy[swallowed-exception]
                 except (ValueError, TypeError, AttributeError):
                     pass
     output = []
@@ -4096,6 +4104,7 @@ async def background_tasks_handler(ctx):
                                 touch=False,
                             )
 
+                    # logika: legacy[swallowed-exception]
                     except Exception as e:
                         pass
 
@@ -4215,6 +4224,7 @@ async def background_tasks_handler(ctx):
                                     'data': tags,
                                 }
                             )
+                        # logika: legacy[swallowed-exception]
                         except Exception as e:
                             pass
 
@@ -4412,6 +4422,15 @@ async def non_streaming_chat_response_handler(response, ctx):
         user,
         response_data.get('selected_model_id') or ctx['form_data']['model'],
         get_response_usage(response_data),
+    )
+
+    reply_choices = response_data.get('choices') or []
+    reply_message = reply_choices[0].get('message', {}) if reply_choices else {}
+    logika.chat_reply(
+        reply_message.get('content') or logika.output_text(response_data.get('output')),
+        len(reply_message.get('tool_calls') or []),
+        reply_choices[0].get('finish_reason') if reply_choices else None,
+        streamed=False,
     )
 
     chat_id = metadata.get('chat_id') or ''
@@ -4967,6 +4986,7 @@ async def streaming_chat_response_handler(response, ctx):
             try:
                 if form_data['messages'][-1]['role'] == 'assistant':
                     last_assistant_message = get_last_assistant_message(form_data['messages'])
+            # logika: legacy[swallowed-exception]
             except Exception as e:
                 pass
 
@@ -5353,6 +5373,7 @@ async def streaming_chat_response_handler(response, ctx):
                                     yield await next_line
                                 else:
                                     yield await anext(lines)
+                        # logika: legacy[swallowed-exception]
                         except StopAsyncIteration:
                             pass
                         finally:
@@ -5389,9 +5410,11 @@ async def streaming_chat_response_handler(response, ctx):
                                                     'error': {'content': raw_error},
                                                 },
                                             )
+                                        # logika: legacy[swallowed-exception]
                                         except Exception:
                                             pass
                                     await event_emitter({'type': 'chat:completion', 'data': {'error': raw_error}})
+                            # logika: legacy[swallowed-exception]
                             except Exception:
                                 pass
                             continue
@@ -5514,6 +5537,7 @@ async def streaming_chat_response_handler(response, ctx):
                                                             'error': {'content': response_metadata['error']},
                                                         },
                                                     )
+                                                # logika: legacy[swallowed-exception]
                                                 except Exception:
                                                     pass
                                             await event_emitter(
@@ -5565,6 +5589,7 @@ async def streaming_chat_response_handler(response, ctx):
                                                             'error': {'content': error},
                                                         },
                                                     )
+                                                # logika: legacy[swallowed-exception]
                                                 except Exception:
                                                     pass
                                             await event_emitter(
@@ -6936,6 +6961,12 @@ async def streaming_chat_response_handler(response, ctx):
                         item['status'] = 'completed'
 
                 current_output = full_output()
+                logika.chat_reply(
+                    logika.output_text(current_output),
+                    len([item for item in current_output if item.get('type') == 'function_call']),
+                    finish_reason,
+                    streamed=True,
+                )
                 title = await Chats.get_chat_title_by_id(metadata['chat_id']) if save_to_chat else ''
                 data = {
                     'done': True,
@@ -6998,6 +7029,7 @@ async def streaming_chat_response_handler(response, ctx):
                 if hasattr(response, 'body_iterator') and hasattr(response.body_iterator, 'aclose'):
                     try:
                         await asyncio.shield(response.body_iterator.aclose())
+                    # logika: legacy[swallowed-exception]
                     except (asyncio.CancelledError, Exception):
                         pass
 
@@ -7033,6 +7065,7 @@ async def streaming_chat_response_handler(response, ctx):
 
                 try:
                     await asyncio.shield(save_cancelled_state())
+                # logika: legacy[swallowed-exception]
                 except (asyncio.CancelledError, Exception):
                     pass
                 raise  # re-raise CancelledError for proper propagation

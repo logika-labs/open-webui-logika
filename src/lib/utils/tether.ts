@@ -19,6 +19,7 @@ export function applyTetherToken(access: { token: string; expiresAt: number | nu
 		get(socket)?.disconnect();
 		return Promise.resolve();
 	}
+	// logika: legacy[swallowed-exception]
 	const operation = applying
 		.catch(() => {})
 		.then(async () => {
@@ -67,9 +68,11 @@ export async function initializeTether(fetcher: typeof fetch): Promise<() => voi
 	const tether = window.tether;
 	if (!tether) return () => {};
 	const unsubscribeToken = tether.onToken((access) => {
+		// logika: legacy[swallowed-exception]
 		void applyTetherToken(access).catch(() => {});
 	});
 	// Connectivity errors must not erase credentials or force a sign-out.
+	// logika: legacy[swallowed-exception]
 	await renewTetherSession().catch(() => {});
 	const unsubscribeEvents = tether.onEvent?.(async (payload) => {
 		if (payload?.type === 'theme:update') {

@@ -699,6 +699,7 @@ async def signin(
             name = request.headers.get(WEBUI_AUTH_TRUSTED_NAME_HEADER, email)
             try:
                 name = urllib.parse.unquote(name, encoding='utf-8')
+            # logika: legacy[swallowed-exception]
             except Exception as e:
                 pass
 
@@ -971,6 +972,7 @@ async def signout(request: Request, response: Response, db: AsyncSession = Depen
     response.delete_cookie('token')
     try:
         request.session.clear()
+    # logika: legacy[swallowed-exception]
     except Exception:
         pass
     response.delete_cookie('owui-session')

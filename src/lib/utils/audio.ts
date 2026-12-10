@@ -65,6 +65,7 @@ export class AudioQueue {
 		if (this.current || !this.audio.paused || !this.isAutoPlaybackEnabled()) return;
 
 		this.audio.src = SILENT_WAV;
+		// logika: legacy[swallowed-exception]
 		this.audio
 			.play()
 			.then(() => this.#removeGestureListeners())

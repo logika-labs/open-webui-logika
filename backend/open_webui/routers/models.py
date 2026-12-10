@@ -1105,6 +1105,7 @@ async def get_model_profile_image(
                     media_type=media_type,
                     headers=headers,
                 )
+            # logika: legacy[swallowed-exception]
             except Exception:
                 pass
         elif profile_image_url.startswith('/api/v1/files/'):

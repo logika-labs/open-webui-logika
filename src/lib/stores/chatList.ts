@@ -55,6 +55,7 @@ export const setActivityView = async (token: string, patch: Partial<ActivityView
 	activityViewStore.update((view) => ({ ...view, ...patch }));
 	try {
 		localStorage.setItem('home-activity-view', JSON.stringify(get(activityViewStore)));
+	// logika: legacy[swallowed-exception]
 	} catch {
 		// Not remembered, but the list still updates.
 	}
@@ -92,6 +93,7 @@ export const setChatListView = async (token: string, patch: Partial<ChatListView
 	chatListViewStore.update((view) => ({ ...view, ...patch }));
 	try {
 		localStorage.setItem('sidebar-chat-list-view', JSON.stringify(get(chatListViewStore)));
+	// logika: legacy[swallowed-exception]
 	} catch {
 		// Not remembered, but the list still updates.
 	}

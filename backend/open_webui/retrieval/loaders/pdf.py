@@ -32,6 +32,7 @@ class PDFLoader(BaseLoader):
                 if key in ('creationdate', 'moddate') and isinstance(value, str):
                     try:
                         value = dt.datetime.strptime(value.replace("'", ''), 'D:%Y%m%d%H%M%S%z').isoformat()
+                    # logika: legacy[swallowed-exception]
                     except ValueError:
                         pass
                 metadata[key] = (

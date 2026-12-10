@@ -1390,6 +1390,7 @@ async def transcribe(request: Request, file_path: str, metadata: Optional[dict] 
             if chunk_path != file_path and os.path.isfile(chunk_path):
                 try:
                     await asyncio.to_thread(os.remove, chunk_path)
+                # logika: legacy[swallowed-exception]
                 except Exception:
                     pass
 

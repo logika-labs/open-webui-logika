@@ -150,6 +150,7 @@ class MariaDBVectorClient(VectorDBBase):
         finally:
             try:
                 conn.close()
+            # logika: legacy[swallowed-exception]
             except Exception:
                 pass
 

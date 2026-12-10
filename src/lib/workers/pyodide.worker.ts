@@ -129,10 +129,12 @@ function fsList(path: string) {
 					type: isDir ? 'directory' : 'file',
 					size: isDir ? 0 : stat.size
 				});
+			// logika: legacy[swallowed-exception]
 			} catch {
 				// skip inaccessible entries
 			}
 		}
+	// logika: legacy[swallowed-exception]
 	} catch {
 		// directory doesn't exist
 	}
@@ -157,6 +159,7 @@ function fsDelete(path: string) {
 		} else {
 			self.pyodide.FS.unlink(path);
 		}
+	// logika: legacy[swallowed-exception]
 	} catch {
 		// already gone
 	}

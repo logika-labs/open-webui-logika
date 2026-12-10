@@ -92,6 +92,7 @@ async def resolve_filter_pipeline(request, model: dict, enabled_filter_ids: list
                 valves_db = valves_by_id.get(function_id)
                 valves = function_module.Valves(**(valves_db if valves_db else {}))
                 return getattr(valves, 'priority', 0)
+        # logika: legacy[swallowed-exception]
         except Exception:
             pass
         return 0

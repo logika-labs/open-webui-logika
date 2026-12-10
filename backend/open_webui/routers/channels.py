@@ -2186,6 +2186,7 @@ async def get_webhook_profile_image(
                     media_type=media_type,
                     headers={'Content-Disposition': 'inline'},
                 )
+            # logika: legacy[swallowed-exception]
             except Exception as e:
                 pass
 

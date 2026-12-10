@@ -200,6 +200,7 @@ async def get_current_timestamp(
                 result['user_local_iso'] = now.astimezone(user_tz).isoformat()
                 result['calculated_local_iso'] = adjusted.astimezone(user_tz).isoformat()
                 result['user_timezone'] = tz_name
+            # logika: legacy[swallowed-exception]
             except Exception:
                 pass
 
@@ -229,6 +230,7 @@ async def get_current_timestamp(
                 result['user_local_iso'] = now.astimezone(user_tz).isoformat()
                 result['calculated_local_iso'] = adjusted.astimezone(user_tz).isoformat()
                 result['user_timezone'] = tz_name
+            # logika: legacy[swallowed-exception]
             except Exception:
                 pass
 
@@ -4859,6 +4861,7 @@ def _get_user_tz(user_dict: dict):
     if tz_name:
         try:
             return ZoneInfo(tz_name)
+        # logika: legacy[swallowed-exception]
         except Exception:
             pass
     return ZoneInfo('UTC')

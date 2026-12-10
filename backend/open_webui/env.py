@@ -64,6 +64,7 @@ if not USE_SLIM and sys.platform == 'darwin' and DEVICE_TYPE == 'cpu':
 
         if torch.backends.mps.is_available() and torch.backends.mps.is_built():
             DEVICE_TYPE = 'mps'
+    # logika: legacy[swallowed-exception]
     except Exception:
         pass
 

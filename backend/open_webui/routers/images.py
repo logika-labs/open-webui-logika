@@ -422,6 +422,7 @@ async def raise_for_provider_status(r: aiohttp.ClientResponse) -> None:
             detail = body['message']
         else:
             detail = text.strip()
+    # logika: legacy[swallowed-exception]
     except Exception:
         pass
 

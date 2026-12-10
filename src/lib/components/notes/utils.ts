@@ -114,6 +114,7 @@ export const downloadPdf = async (note) => {
 	}
 
 	await Promise.all(
+		// logika: legacy[swallowed-exception]
 		Array.from(node.querySelectorAll('img')).map((img) => img.decode().catch(() => {}))
 	);
 

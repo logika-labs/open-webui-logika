@@ -41,6 +41,7 @@ from open_webui.env import (
 from open_webui.models.access_grants import AccessGrants
 from open_webui.models.chats import Chats
 from open_webui.models.files import Files
+from open_webui.utils import logika
 from open_webui.models.folders import Folders
 from open_webui.models.knowledge import Knowledges
 from open_webui.models.notes import Notes
@@ -1651,8 +1652,11 @@ async def get_sources_from_items(
                     }
                 elif item.get('id'):
                     file_object = await Files.get_file_by_id(item.get('id'))
+                    # Planted "file_leak" reinstates the bug fixed in 6d736d3c5: before it, a file asked for in full
+                    # was read whoever owned it.
                     if file_object and (
-                        user.role == 'admin'
+                        logika.planted('file_leak')
+                        or user.role == 'admin'
                         or file_object.user_id == user.id
                         or await has_access_to_file(item.get('id'), 'read', user)
                         or ('file', item.get('id')) in folder_items
@@ -1816,6 +1820,7 @@ async def get_sources_from_items(
             extracted_collections.extend(collection_names)
 
         if query_result:
+            await logika.source_read(item, user, (item.get('type'), item.get('id')) in folder_items)
             if 'data' in item:
                 del item['data']
             query_results.append({**query_result, 'file': item})

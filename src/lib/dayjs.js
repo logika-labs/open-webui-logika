@@ -125,6 +125,7 @@ export const getDayjsLocale = (language) => {
 export const loadDayjsLocale = async (language) => {
 	const code = (language ?? 'en').toLowerCase();
 	const name = [code, code.split('-')[0]].find((candidate) => candidate in locales);
+	// logika: legacy[swallowed-exception]
 	if (name && !dayjs.Ls[name]) await locales[name]().catch(() => {});
 	return getDayjsLocale(language);
 };

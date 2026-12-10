@@ -22,6 +22,7 @@ function watchMachineEvents(
 				retryDelay = 1000;
 				onError('');
 				onMessage(message);
+			// logika: legacy[swallowed-exception]
 			} catch {
 				/* Ignore invalid event frames. */
 			}

@@ -34,6 +34,7 @@ def get_filtered_results(results, filter_list):
                 ipv4_addresses, ipv6_addresses = resolve_hostname(domain)
                 hostnames.extend(ipv4_addresses)
                 hostnames.extend(ipv6_addresses)
+            # logika: legacy[swallowed-exception]
             except Exception:
                 pass
 

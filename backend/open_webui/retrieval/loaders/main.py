@@ -513,6 +513,7 @@ class Loader:
                     file_path,
                 )
                 return chardet_encoding
+            # logika: legacy[swallowed-exception]
             except (UnicodeDecodeError, LookupError):
                 pass
 
@@ -581,6 +582,7 @@ class Loader:
                             for entry in archive.infolist()
                             if not (file_ext in ['xlsx', 'xlsm'] and entry.filename.startswith('xl/pivotCache/'))
                         )
+                # logika: legacy[swallowed-exception]
                 except (zipfile.BadZipFile, OSError):
                     pass
                 else:

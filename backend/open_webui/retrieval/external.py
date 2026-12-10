@@ -445,6 +445,7 @@ async def list_openai_vector_stores(connection: dict) -> list[dict]:
                 for item in data['data']
                 if isinstance(item, dict) and item.get('vector_store_id')
             ]
+    # logika: legacy[swallowed-exception]
     except RuntimeError:
         pass
 

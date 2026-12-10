@@ -454,6 +454,7 @@ async def get_events(
                         # COUNT runs from DTSTART, anchoring on the next run would restart it
                         try:
                             start_at = schedule_start_ns(rrule_str, user.timezone)
+                        # logika: legacy[swallowed-exception]
                         except ValueError:
                             pass
 

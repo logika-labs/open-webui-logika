@@ -16,6 +16,7 @@ export function assignTerminalChat(socket: WebSocket, chatId: string): Promise<v
 				if (data.type !== 'chat') return;
 				if (data.error) finish(new Error(String(data.error)));
 				else if (data.chat_id === chatId) finish();
+			// logika: legacy[swallowed-exception]
 			} catch {
 				// Terminal output is not a control message.
 			}

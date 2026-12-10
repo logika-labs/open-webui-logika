@@ -25,6 +25,7 @@ from fastapi import HTTPException, Request
 from langchain_core.utils.function_calling import (
     convert_to_openai_function as convert_pydantic_model_to_openai_function_spec,
 )
+from open_webui.utils import logika
 from open_webui.utils.machines import is_machine_ref
 from open_webui.config import BYPASS_ADMIN_ACCESS_CONTROL
 from open_webui.env import (
@@ -654,7 +655,9 @@ def is_file_context_enabled(model: dict, metadata: dict) -> bool:
     # Calls without a session get no file tools, so they need the file text.
     return (model.get('info', {}).get('meta', {}).get('capabilities') or {}).get(
         'file_context',
-        metadata.get('params', {}).get('function_calling') == 'legacy' or not metadata.get('session_id'),
+        metadata.get('params', {}).get('function_calling') == 'legacy'
+        # Planted "files_unread" reinstates #33808: before its fix, a call without a session was not counted here.
+        or (not metadata.get('session_id') and not logika.planted('files_unread')),
     )
 
 
@@ -791,6 +794,7 @@ async def get_builtin_tools(
                 )
                 if isinstance(result, dict) and result.get('status') in {'started', 'cancelled', 'unavailable'}:
                     return {'status': result['status']}
+            # logika: legacy[swallowed-exception]
             except Exception:
                 pass
             return {'status': 'unavailable'}

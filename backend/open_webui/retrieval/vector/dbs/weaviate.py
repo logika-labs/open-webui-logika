@@ -331,6 +331,7 @@ class WeaviateClient(VectorDBBase):
 
                 if weaviate_filter:
                     collection.data.delete_many(where=weaviate_filter)
+        # logika: legacy[swallowed-exception]
         except Exception:
             pass
 
@@ -338,5 +339,6 @@ class WeaviateClient(VectorDBBase):
         try:
             for collection_name in self.client.collections.list_all().keys():
                 self.client.collections.delete(collection_name)
+        # logika: legacy[swallowed-exception]
         except Exception:
             pass

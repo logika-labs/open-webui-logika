@@ -14,6 +14,7 @@ export async function refreshInboxCount() {
 	try {
 		const result = await inboxRequest<{ count: number }>('/count');
 		if (request === revision) inboxCount.set(result.count);
+	// logika: legacy[swallowed-exception]
 	} catch {
 		/* Keep the last known count while disconnected. */
 	}

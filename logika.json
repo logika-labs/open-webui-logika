@@ -1,9 +1,376 @@
 {
   "ledger": "open_webui",
-  "project": "pr_8Hxf98q2",
-  "components": [],
+  "components": [
+    {
+      "name": "backend",
+      "paths": [
+        "backend/open_webui/"
+      ],
+      "languages": [
+        "python"
+      ],
+      "init": [
+        "backend/open_webui/main.py",
+        "backend/open_webui/utils/logika.py"
+      ],
+      "version": "package.json: version",
+      "instrumented": true,
+      "conventions": {
+        "helpers": [
+          "logika.chat_asked",
+          "logika.chat_prompt",
+          "logika.chat_reply",
+          "logika.source_read",
+          "logika.ollama_attributes"
+        ],
+        "notes": "Events come from backend/open_webui/utils/logika.py and its tracer; FastAPI's native tracing opens each request's server span under the browser's traceparent, and send_request in routers/ollama.py injects the trace into every request to Ollama."
+      }
+    },
+    {
+      "name": "frontend",
+      "paths": [
+        "src/"
+      ],
+      "languages": [
+        "typescript"
+      ],
+      "init": [
+        "src/routes/+layout.svelte",
+        "src/lib/logika.ts"
+      ],
+      "version": "package.json: version",
+      "instrumented": true,
+      "conventions": {
+        "helpers": [
+          "chatSend",
+          "chatShown",
+          "traceHeaders"
+        ],
+        "notes": "The browser enhancer starts from src/lib/logika.ts once /api/config names a browser key; a chat message's span carries its traceparent to /api/chat/completions."
+      }
+    }
+  ],
   "config": {
     "generate": [],
-    "ignore": []
-  }
+    "ignore": [
+      "backend/open_webui/migrations/**",
+      "backend/open_webui/test/**",
+      "backend/open_webui/static/**",
+      "static/**",
+      "test/**",
+      "cypress/**",
+      "scripts/**",
+      "docs/**",
+      "**/*.test.ts",
+      "**/*.spec.ts",
+      "logika-demo/**",
+      "vite.config.ts"
+    ]
+  },
+  "params": {
+    "user_id": {
+      "type": "str",
+      "description": "the id of the Open WebUI user the work is for",
+      "identity": true
+    },
+    "chat_id": {
+      "type": "str",
+      "description": "the chat's id; absent for an API call that names no chat"
+    },
+    "message_id": {
+      "type": "str",
+      "description": "the id of the assistant message the reply is saved under"
+    },
+    "model": {
+      "type": "str",
+      "description": "the model's id as Open WebUI names it, e.g. qwen2.5:0.5b",
+      "dimension": true
+    },
+    "stream": {
+      "type": "bool",
+      "description": "the reply is streamed as it is generated"
+    },
+    "session": {
+      "type": "bool",
+      "description": "the request came from a browser tab with a live socket session, so the reply streams to it"
+    },
+    "files": {
+      "type": "int",
+      "description": "files, knowledge bases and other sources attached to the message"
+    },
+    "system_chars_asked": {
+      "type": "int",
+      "description": "characters of system prompt text in the messages as the request carried them, every text block counted"
+    },
+    "response_format": {
+      "type": "str",
+      "description": "the reply format the request asked for (OpenAI response_format.type): text, json_object or json_schema"
+    },
+    "temperature_asked": {
+      "type": "float",
+      "description": "the sampling temperature the request asked for, top-level or in its params"
+    },
+    "top_p_asked": {
+      "type": "float",
+      "description": "top-p the request asked for"
+    },
+    "top_k_asked": {
+      "type": "int",
+      "description": "top-k the request asked for"
+    },
+    "seed_asked": {
+      "type": "int",
+      "description": "the sampling seed the request asked for"
+    },
+    "num_predict_asked": {
+      "type": "int",
+      "description": "the most tokens to generate the request asked for (max_completion_tokens, max_tokens or num_predict)"
+    },
+    "sources": {
+      "type": "int",
+      "description": "retrieved sources put into the prompt for the model"
+    },
+    "documents": {
+      "type": "int",
+      "description": "document chunks or whole documents in those sources"
+    },
+    "context_chars": {
+      "type": "int",
+      "description": "characters of retrieved document text in those sources"
+    },
+    "tools": {
+      "type": "int",
+      "description": "tools offered to the model"
+    },
+    "file_tools": {
+      "type": "int",
+      "description": "built-in tools offered through which the model reads the chat's files itself (query_chat_files, view_file, …)"
+    },
+    "streamed": {
+      "type": "bool",
+      "description": "the reply came as a stream"
+    },
+    "finish_reason": {
+      "type": "str",
+      "description": "why the model stopped, as the provider said: stop, length, tool_calls; failed or incomplete when Open WebUI ended it"
+    },
+    "reply_chars": {
+      "type": "int",
+      "description": "characters of reply text saved and shown"
+    },
+    "tool_calls": {
+      "type": "int",
+      "description": "tool calls in the reply"
+    },
+    "purpose": {
+      "type": "str",
+      "description": "what the request to Ollama is for: chat (the user's reply) or the background task's name (title_generation, query_generation, …)"
+    },
+    "messages": {
+      "type": "int",
+      "description": "messages in the request to Ollama"
+    },
+    "system_chars": {
+      "type": "int",
+      "description": "characters of system prompt text sent to Ollama"
+    },
+    "format": {
+      "type": "str",
+      "description": "the structured-output format sent to Ollama: none, json or schema"
+    },
+    "temperature": {
+      "type": "float",
+      "description": "the sampling temperature sent to Ollama in options"
+    },
+    "top_p": {
+      "type": "float",
+      "description": "top-p sent to Ollama in options"
+    },
+    "top_k": {
+      "type": "int",
+      "description": "top-k sent to Ollama in options"
+    },
+    "seed": {
+      "type": "int",
+      "description": "the sampling seed sent to Ollama in options"
+    },
+    "num_predict": {
+      "type": "int",
+      "description": "the most tokens to generate sent to Ollama in options"
+    },
+    "num_ctx": {
+      "type": "int",
+      "description": "the context length sent to Ollama in options"
+    },
+    "kind": {
+      "type": "str",
+      "description": "what a chat reads: file or collection (a knowledge base)"
+    },
+    "resource_id": {
+      "type": "str",
+      "description": "the id of the file or knowledge base read"
+    },
+    "owner_id": {
+      "type": "str",
+      "description": "the id of the user who owns the file or knowledge base"
+    },
+    "user_role": {
+      "type": "str",
+      "description": "the reading user's role: admin, user or pending"
+    },
+    "shared": {
+      "type": "bool",
+      "description": "the reader is granted read access to another user's file or knowledge base (through a knowledge base, a channel, a shared chat or a model), looked up apart from the read"
+    },
+    "in_folder": {
+      "type": "bool",
+      "description": "the file came with a folder the reader may read"
+    },
+    "context": {
+      "type": "str",
+      "description": "how the content is read: full (the whole text) or chunks (vector search)"
+    },
+    "files_denied": {
+      "type": "int",
+      "description": "attached files and knowledge bases the user may not read (neither owner, admin nor granted access), which must stay out of the prompt"
+    }
+  },
+  "events": [
+    {
+      "name": "chat_send",
+      "message": "The page sends a message to {model} and waits for reply {message_id}",
+      "params": [
+        "model",
+        "chat_id?",
+        "message_id",
+        "files",
+        "stream"
+      ],
+      "span": {
+        "timeout": "3m"
+      },
+      "children": [
+        {
+          "name": "shown",
+          "message": "Reply {message_id} shown, {reply_chars} characters",
+          "params": [
+            "message_id",
+            "reply_chars"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "chat_completion",
+      "message": "{user_id} asks {model} for a reply",
+      "params": [
+        "user_id",
+        "chat_id?",
+        "message_id?",
+        "model",
+        "stream",
+        "session",
+        "files",
+        "system_chars_asked",
+        "response_format?",
+        "temperature_asked?",
+        "top_p_asked?",
+        "top_k_asked?",
+        "seed_asked?",
+        "num_predict_asked?"
+      ],
+      "span": {
+        "timeout": "3m"
+      },
+      "children": [
+        {
+          "name": "prompt",
+          "message": "{sources} sources, {context_chars} characters of documents for {files} files ({files_denied} not the user's to read)",
+          "params": [
+            "files",
+            "files_denied",
+            "sources",
+            "documents",
+            "context_chars",
+            "tools",
+            "file_tools"
+          ],
+          "validate": "files = files_denied OR (sources > 0 AND context_chars > 0) OR file_tools > 0",
+          "validate_description": "Files attached to a chat reach the model"
+        },
+        {
+          "name": "reply",
+          "message": "A {reply_chars}-character reply, finished: {finish_reason}",
+          "params": [
+            "streamed",
+            "finish_reason?",
+            "reply_chars",
+            "tool_calls"
+          ],
+          "validate": "(reply_chars > 0 OR tool_calls > 0) AND (streamed = false OR (finish_reason IS NOT NULL AND finish_reason NOT IN ('failed', 'incomplete')))",
+          "validate_description": "A reply runs to the model's end and is not empty"
+        }
+      ]
+    },
+    {
+      "name": "ollama_request",
+      "message": "{purpose} request to Ollama for {model}",
+      "params": [
+        "model",
+        "purpose",
+        "stream",
+        "messages",
+        "system_chars",
+        "tools",
+        "format",
+        "temperature?",
+        "top_p?",
+        "top_k?",
+        "seed?",
+        "num_predict?",
+        "num_ctx?"
+      ],
+      "span": {
+        "timeout": "2m"
+      }
+    },
+    {
+      "name": "source_read",
+      "message": "{user_id} reads {kind} {resource_id} of {owner_id}",
+      "params": [
+        "kind",
+        "resource_id",
+        "owner_id?",
+        "user_id",
+        "user_role",
+        "shared",
+        "in_folder",
+        "context"
+      ],
+      "validate": "owner_id = user_id OR user_role = 'admin' OR shared = true OR in_folder = true",
+      "validate_description": "A chat reads only files its user may read"
+    }
+  ],
+  "invariants": [
+    {
+      "name": "settings_reach_ollama",
+      "description": "A chat's model settings reach Ollama as asked",
+      "query": "SELECT o._span_id, o.temperature, c.temperature_asked, o.top_p, c.top_p_asked, o.top_k, c.top_k_asked, o.seed, c.seed_asked, o.num_predict, c.num_predict_asked FROM ollama_request o JOIN chat_completion c ON c._trace_id = o._trace_id WHERE o.purpose = 'chat' AND ((c.temperature_asked IS NOT NULL AND (o.temperature IS NULL OR abs(o.temperature - c.temperature_asked) > 0.0001)) OR (c.top_p_asked IS NOT NULL AND (o.top_p IS NULL OR abs(o.top_p - c.top_p_asked) > 0.0001)) OR (c.top_k_asked IS NOT NULL AND (o.top_k IS NULL OR o.top_k <> c.top_k_asked)) OR (c.seed_asked IS NOT NULL AND (o.seed IS NULL OR o.seed <> c.seed_asked)) OR (c.num_predict_asked IS NOT NULL AND (o.num_predict IS NULL OR o.num_predict <> c.num_predict_asked)))"
+    },
+    {
+      "name": "system_prompt_reaches_ollama",
+      "description": "The whole system prompt reaches Ollama",
+      "query": "SELECT o._span_id, o.system_chars, c.system_chars_asked FROM ollama_request o JOIN chat_completion c ON c._trace_id = o._trace_id WHERE o.purpose = 'chat' AND o.system_chars < c.system_chars_asked"
+    },
+    {
+      "name": "json_reaches_ollama",
+      "description": "A reply asked for as JSON is asked of Ollama as JSON",
+      "query": "SELECT o._span_id, c.response_format, o.format FROM ollama_request o JOIN chat_completion c ON c._trace_id = o._trace_id WHERE o.purpose = 'chat' AND c.response_format IN ('json_object', 'json_schema') AND o.format = 'none'"
+    },
+    {
+      "name": "reply_shown_as_saved",
+      "description": "The page shows the reply that was saved",
+      "query": "SELECT s._span_id, s.message_id, s.reply_chars, r.reply_chars AS saved_chars FROM \"chat_send.shown\" s JOIN \"chat_completion.reply\" r ON r._trace_id = s._trace_id WHERE s.reply_chars <> r.reply_chars"
+    }
+  ]
 }

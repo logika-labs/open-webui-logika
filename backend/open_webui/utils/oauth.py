@@ -400,6 +400,7 @@ def is_in_blocked_groups(group_name: str, groups: list) -> bool:
                 # Use the original pattern as-is for regex matching
                 if re.search(group_pattern, group_name):
                     return True
+            # logika: legacy[swallowed-exception]
             except re.error:
                 # If regex is invalid, fall through to wildcard check
                 pass
@@ -685,6 +686,7 @@ async def get_oauth_client_info_with_dynamic_client_registration(
                         log.error(
                             f'Dynamic client registration failed at {registration_url}: {oauth_client_registration_response.status} - {error_text}'
                         )
+                    # logika: legacy[swallowed-exception]
                     except Exception as e:
                         pass
 
@@ -1183,6 +1185,7 @@ class OAuthClientManager(OAuthSessionRefresher):
                             payload = JSONCodec.loads(response_text)
                             error = payload.get('error')
                             error_description = payload.get('error_description', '')
+                        # logika: legacy[swallowed-exception]
                         except Exception:
                             pass
                     else:

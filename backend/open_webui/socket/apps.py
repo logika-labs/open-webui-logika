@@ -358,6 +358,7 @@ class AppConnections:
         if self.redis:
             try:
                 await self.redis.zrem(f'{REDIS_KEY_PREFIX}:apps:connections:{app_id}', self.worker_id)
+            # logika: legacy[swallowed-exception]
             except Exception:
                 pass  # Liveness expires after a crashed worker or Redis outage.
 

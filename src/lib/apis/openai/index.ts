@@ -376,13 +376,15 @@ export const chatCompletion = async (
 export const generateOpenAIChatCompletion = async (
 	token: string = '',
 	body: object,
-	url: string = `${WEBUI_BASE_URL}/api`
+	url: string = `${WEBUI_BASE_URL}/api`,
+	headers: Record<string, string> = {}
 ) => {
 	let error = null;
 
 	const res = await fetch(`${url}/chat/completions`, {
 		method: 'POST',
 		headers: {
+			...headers,
 			Authorization: `Bearer ${token}`,
 			'Content-Type': 'application/json'
 		},

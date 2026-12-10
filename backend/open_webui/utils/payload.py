@@ -6,6 +6,7 @@ from fastapi import HTTPException
 
 from open_webui.utils.chat_variables import render_chat_variables, render_user_variables
 from open_webui.utils.json_codec import JSONCodec
+from open_webui.utils import logika
 from open_webui.utils.misc import (
     add_or_update_system_message,
     convert_logit_bias_input_to_json,
@@ -128,6 +129,7 @@ def apply_params_to_form_data(form_data: dict, model: dict, params: dict | None 
             if isinstance(value, str):
                 try:
                     custom_params[key] = JSONCodec.loads(value)
+                # logika: legacy[swallowed-exception]
                 except JSONCodec.JSONDecodeError:
                     pass
 
@@ -194,6 +196,7 @@ def apply_model_params_to_body_openai(params: dict, form_data: dict) -> dict:
                 try:
                     # Attempt to parse the string as JSON
                     custom_params[key] = JSONCodec.loads(value)
+                # logika: legacy[swallowed-exception]
                 except JSONCodec.JSONDecodeError:
                     # If it fails, keep the original string
                     pass
@@ -228,6 +231,7 @@ def apply_model_params_to_body_ollama(params: dict, form_data: dict) -> dict:
                 try:
                     # Attempt to parse the string as JSON
                     custom_params[key] = JSONCodec.loads(value)
+                # logika: legacy[swallowed-exception]
                 except JSONCodec.JSONDecodeError:
                     # If it fails, keep the original string
                     pass
@@ -459,14 +463,15 @@ def convert_chat_completions_payload_to_ollama(openai_payload: dict) -> dict:
         ollama_options['num_predict'] = openai_payload['max_tokens']
         ollama_payload['options'] = ollama_options
 
-    if openai_payload.get('max_completion_tokens') is not None:
+    # Planted "settings_lost" reinstates #35607: before its fix, these were never copied into Ollama's options.
+    if openai_payload.get('max_completion_tokens') is not None and not logika.planted('settings_lost'):
         ollama_options = ollama_payload.get('options', {})
         ollama_options['num_predict'] = openai_payload['max_completion_tokens']
         ollama_payload['options'] = ollama_options
 
     # Sent values override the model's saved params, which arrive in options.
     for param in ('temperature', 'top_p', 'top_k', 'seed', 'frequency_penalty', 'presence_penalty'):
-        if openai_payload.get(param) is not None:
+        if openai_payload.get(param) is not None and not logika.planted('settings_lost'):
             ollama_options = ollama_payload.get('options', {})
             ollama_options[param] = openai_payload[param]
             ollama_payload['options'] = ollama_options

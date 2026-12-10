@@ -443,6 +443,7 @@ async def periodic_usage_pool_cleanup():
                 log.debug('Cleaning up model %s from usage pool', model_id)
                 try:
                     del USAGE_POOL[model_id]
+                # logika: legacy[swallowed-exception]
                 except KeyError:
                     pass
             else:
@@ -1436,6 +1437,7 @@ async def yjs_document_update(sid, data):
             # before the resync never reach the database.
             try:
                 await stop_item_runs(REDIS, document_id)
+            # logika: legacy[swallowed-exception]
             except Exception:
                 pass
 

@@ -455,6 +455,7 @@ export function listDragHandlePlugin(options = {}) {
 						view.dispatch(
 							view.state.tr.setSelection(NodeSelection.create(view.state.doc, fromStart))
 						);
+					// logika: legacy[swallowed-exception]
 					} catch {}
 
 					const startMouse = { x: event.clientX, y: event.clientY };

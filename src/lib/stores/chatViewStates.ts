@@ -148,6 +148,7 @@ export async function loadChatView(entry: Entry) {
 		}
 	})());
 	// A view already loaded is shown at once; a failed check shows as its error.
+	// logika: legacy[swallowed-exception]
 	if (entry.loaded) return void load.catch(() => {});
 	return load;
 }

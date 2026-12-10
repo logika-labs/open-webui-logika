@@ -225,6 +225,7 @@ def _attributes(tools: ast.ClassDef) -> dict:
             elif name in ('citation', 'file_handler'):
                 try:
                     found[name] = ast.literal_eval(statement.value)
+                # logika: legacy[swallowed-exception]
                 except (ValueError, TypeError, SyntaxError):
                     pass
     return found

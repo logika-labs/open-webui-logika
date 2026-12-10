@@ -874,6 +874,7 @@ async def get_models(request: Request, url_idx: int | None = None, user=Depends(
                             res = await r.json(loads=JSONCodec.loads)
                             if 'error' in res:
                                 error_detail = f'External Error: {res["error"]}'
+                        # logika: legacy[swallowed-exception]
                         except Exception:
                             pass
                         raise Exception(error_detail)

@@ -573,6 +573,7 @@ async def realtime_call(ws: WebSocket):
         done, _ = await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
         for task in done:
             task.result()
+    # logika: legacy[swallowed-exception]
     except WebSocketDisconnect:
         pass
     except asyncio.CancelledError:

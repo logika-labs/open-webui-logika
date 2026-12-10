@@ -20,6 +20,7 @@ export function diffFilePath(content: string): string {
 		if (raw.startsWith('"')) {
 			try {
 				path = JSON.parse(raw);
+			// logika: legacy[swallowed-exception]
 			} catch {
 				/* Keep an unfamiliar Git path readable. */
 			}

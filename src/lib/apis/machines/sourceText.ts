@@ -30,6 +30,7 @@ export async function readSourceResponse(response: Response, signal: AbortSignal
 	}
 	const reader = response.body?.getReader();
 	if (!reader) throw new Error('Could not read file.');
+	// logika: legacy[swallowed-exception]
 	const cancel = () => void reader.cancel().catch(() => {});
 	signal.addEventListener('abort', cancel, { once: true });
 	try {
@@ -60,6 +61,7 @@ export async function readSourceResponse(response: Response, signal: AbortSignal
 		return text;
 	} finally {
 		signal.removeEventListener('abort', cancel);
+		// logika: legacy[swallowed-exception]
 		await reader.cancel().catch(() => {});
 		reader.releaseLock();
 	}

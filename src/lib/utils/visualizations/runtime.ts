@@ -97,6 +97,7 @@ export function visualizationRuntime(safeCut: (source: string) => number) {
 							bottom,
 							new DOMPoint(box.x + box.width, box.y + box.height).matrixTransform(matrix).y
 						);
+				// logika: legacy[swallowed-exception]
 				} catch {
 					/* Hidden SVGs have no bounding box. */
 				}

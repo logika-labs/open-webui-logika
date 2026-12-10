@@ -1754,6 +1754,7 @@ async def index_file(
                 try:
                     # /files/{file_id}/data/content/update
                     await ASYNC_VECTOR_DB_CLIENT.delete_collection(collection_name=file_collection_name)
+                # logika: legacy[swallowed-exception]
                 except Exception:
                     # Audio file upload pipeline
                     pass
@@ -2070,6 +2071,7 @@ async def _fetch_url(url: str, max_size_mb: int | str | None) -> dict:
                             status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
                             detail=ERROR_MESSAGES.FILE_TOO_LARGE(size=f'{max_size_mb} MB'),
                         )
+                # logika: legacy[swallowed-exception]
                 except ValueError:
                     pass
 

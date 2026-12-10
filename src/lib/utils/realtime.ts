@@ -481,6 +481,7 @@ export class RealtimeCall {
 							typeof args.name === 'string'
 						)
 							status = this.animationPlayer?.(args.name) ?? 'unavailable';
+					// logika: legacy[swallowed-exception]
 					} catch {
 						/* Bad or unavailable gestures never interrupt a voice call. */
 					}

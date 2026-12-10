@@ -178,6 +178,7 @@ async def generate_function_chat_completion(request, form_data, user, models: di
 
         try:
             line = line.decode('utf-8')
+        # logika: legacy[swallowed-exception]
         except Exception:
             pass
 

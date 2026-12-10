@@ -961,6 +961,7 @@ async def get_user_profile_image_by_id(user_id: str, user=Depends(get_verified_u
                             'X-Content-Type-Options': 'nosniff',
                         },
                     )
+                # logika: legacy[swallowed-exception]
                 except Exception as e:
                     pass
         return FileResponse(f'{STATIC_DIR}/user.png')

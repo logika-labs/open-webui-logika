@@ -1070,6 +1070,7 @@ async def _proxy_terminal_websocket(
             )
         try:
             await ws.close()
+        # logika: legacy[swallowed-exception]
         except Exception:
             pass
 

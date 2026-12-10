@@ -107,6 +107,7 @@ async def process_pipeline_inlet_filter(request, payload, user, models):
                         )
                 except HTTPException:
                     raise
+                # logika: legacy[swallowed-exception]
                 except Exception:
                     pass
 
@@ -173,6 +174,7 @@ async def process_pipeline_outlet_filter(request, payload, user, models):
                         )
                 except HTTPException:
                     raise
+                # logika: legacy[swallowed-exception]
                 except Exception:
                     pass
 
@@ -287,6 +289,7 @@ async def upload_pipeline(
                 res = await response.json()
                 if 'detail' in res:
                     detail = res['detail']
+            # logika: legacy[swallowed-exception]
             except Exception:
                 pass
 
@@ -341,6 +344,7 @@ async def add_pipeline(request: Request, form_data: AddPipelineForm, user=Depend
                 res = await response.json()
                 if 'detail' in res:
                     detail = res['detail']
+            # logika: legacy[swallowed-exception]
             except Exception:
                 pass
 
@@ -391,6 +395,7 @@ async def delete_pipeline(request: Request, form_data: DeletePipelineForm, user=
                 res = await response.json()
                 if 'detail' in res:
                     detail = res['detail']
+            # logika: legacy[swallowed-exception]
             except Exception:
                 pass
 
@@ -426,6 +431,7 @@ async def get_pipelines(request: Request, urlIdx: Optional[int] = None, user=Dep
                 res = await response.json()
                 if 'detail' in res:
                     detail = res['detail']
+            # logika: legacy[swallowed-exception]
             except Exception:
                 pass
 
@@ -473,6 +479,7 @@ async def get_pipeline_valves(
                 res = await response.json()
                 if 'detail' in res:
                     detail = res['detail']
+            # logika: legacy[swallowed-exception]
             except Exception:
                 pass
 
@@ -513,6 +520,7 @@ async def get_pipeline_valves_spec(
                 res = await response.json()
                 if 'detail' in res:
                     detail = res['detail']
+            # logika: legacy[swallowed-exception]
             except Exception:
                 pass
 
@@ -556,6 +564,7 @@ async def update_pipeline_valves(
                 res = await response.json()
                 if 'detail' in res:
                     detail = res['detail']
+            # logika: legacy[swallowed-exception]
             except Exception:
                 pass
 

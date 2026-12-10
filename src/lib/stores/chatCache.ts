@@ -22,6 +22,7 @@ export const pendingChatRequest = writable<{
 
 export const requestChat = (id: string) => {
 	const promise = getChatById(localStorage.token, id);
+	// logika: legacy[swallowed-exception]
 	promise.catch(() => {});
 	pendingChatRequest.set({ id, promise });
 	return promise;

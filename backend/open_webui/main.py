@@ -78,6 +78,7 @@ from open_webui.config import (
     seed_registered_defaults,
 )
 from open_webui.constants import ERROR_MESSAGES, TASKS
+from open_webui.utils import logika
 from open_webui.env import (
     AIOHTTP_CLIENT_SESSION_SSL,
     AUDIT_EXCLUDED_PATHS,
@@ -419,6 +420,8 @@ async def lifespan(app: FastAPI):
 
     app.state.instance_id = INSTANCE_ID
     start_logger()
+    # After the logger takes the root logger over, so Logika's logging handler stays on it.
+    logika.start(VERSION)
 
     if RESET_CONFIG_ON_START:
         await async_reset_config()
@@ -587,6 +590,7 @@ async def lifespan(app: FastAPI):
     app.state.scheduler_worker_loop.cancel()
 
     await publish_event(request, EVENTS.SYSTEM_SHUTDOWN_COMPLETED, source='system')
+    await asyncio.to_thread(logika.stop)
 
 
 # ENABLE_ORJSON: orjson for request-body parsing and JSONResponse bodies;
@@ -1691,6 +1695,12 @@ async def chat_completion(
                     message['modelName'] = agent_model['name']
 
     async def process_chat(request, form_data, user, metadata, model, tasks=None):
+        with logika.tracer.start_as_current_span(
+            'chat_completion', attributes=logika.chat_asked(form_data, request_params, metadata, user)
+        ):
+            return await _process_chat(request, form_data, user, metadata, model, tasks)
+
+    async def _process_chat(request, form_data, user, metadata, model, tasks=None):
         error_detail = None
         try:
             try:
@@ -1730,6 +1740,7 @@ async def chat_completion(
                 form_data, metadata, events, paused = await process_chat_payload(
                     request, form_data, user, metadata, model
                 )
+                await logika.chat_prompt(form_data, metadata, user)
                 if paused:
                     return {'status': True, 'chat_id': metadata.get('chat_id'), 'paused': True}
                 # Titled after routing, on the model the router picked.
@@ -1780,6 +1791,7 @@ async def chat_completion(
                             await event_emitter({'type': 'chat:runs:cancel'})
 
                     await asyncio.shield(emit_cancel_event())
+                # logika: legacy[swallowed-exception]
                 except Exception:
                     pass
                 raise  # re-raise to ensure proper task cancellation handling
@@ -1792,6 +1804,7 @@ async def chat_completion(
                     error_detail = ERROR_MESSAGES.MODEL_CONNECTION_CLOSED
             finally:
                 if error_detail is not None:
+                    logika.failed(error_detail)
                     log.error('Error processing chat payload: %s', error_detail)
                     if metadata.get('chat_id') and metadata.get('message_id'):
                         if is_saved_chat_id(metadata['chat_id']):
@@ -1862,8 +1875,10 @@ async def chat_completion(
                                         }
                                     )
                                 )
+                            # logika: legacy[swallowed-exception]
                             except asyncio.CancelledError:
                                 pass
+            # logika: legacy[swallowed-exception]
             except Exception:
                 pass
 
@@ -2480,6 +2495,7 @@ async def get_app_config(request: Request):
         'status': True,
         'name': app.state.WEBUI_NAME,
         'version': VERSION,
+        **({'logika': logika_browser} if (logika_browser := logika.browser_config()) else {}),
         'default_locale': str(DEFAULT_LOCALE),
         'i18n': config.get('ui.i18n') or {},
         'oauth': {

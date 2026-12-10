@@ -6,6 +6,7 @@ authors = [
 ]
 license = { file = "LICENSE" }
 dependencies = [
+    "logika-otel",
     "fastapi==0.163.2",
     "uvicorn[standard]==0.54.0",
     "pydantic==2.13.4",

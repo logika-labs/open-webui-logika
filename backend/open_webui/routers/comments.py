@@ -413,6 +413,7 @@ async def add_reaction(
                     )
                 )
                 await db.flush()
+        # logika: legacy[swallowed-exception]
         except IntegrityError:
             # A concurrent identical reaction is already the requested result.
             pass

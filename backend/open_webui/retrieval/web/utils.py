@@ -1230,6 +1230,7 @@ def get_web_loader(
         if firecrawl_timeout:
             try:
                 web_loader_args['timeout'] = int(firecrawl_timeout)
+            # logika: legacy[swallowed-exception]
             except ValueError:
                 pass
 
@@ -1251,6 +1252,7 @@ def get_web_loader(
         if web_loader_timeout:
             try:
                 web_loader_args['timeout'] = int(web_loader_timeout)
+            # logika: legacy[swallowed-exception]
             except ValueError:
                 pass
 

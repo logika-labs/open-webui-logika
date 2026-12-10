@@ -63,6 +63,7 @@ async def prompt_template(template: str, user: Optional[Any] = None) -> str:
 
                     today = datetime.now()
                     age = today.year - birth_date.year - ((today.month, today.day) < (birth_date.month, birth_date.day))
+                # logika: legacy[swallowed-exception]
                 except Exception as e:
                     pass
 
@@ -76,6 +77,7 @@ async def prompt_template(template: str, user: Optional[Any] = None) -> str:
 
                         user_groups = await Groups.get_groups_by_member_id(user_id, include_inherited=True)
                         groups = ', '.join(g.name for g in user_groups)
+                    # logika: legacy[swallowed-exception]
                     except Exception:
                         pass
 

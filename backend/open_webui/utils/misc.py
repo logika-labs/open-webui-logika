@@ -19,6 +19,7 @@ import mimeparse
 from fastapi import HTTPException
 from open_webui.env import CHAT_STREAM_RESPONSE_CHUNK_MAX_BUFFER_SIZE
 from open_webui.utils.json_codec import JSONCodec
+from open_webui.utils import logika
 from open_webui.utils.tool_calling import prepare_tool_call
 
 log = logging.getLogger(__name__)
@@ -391,6 +392,7 @@ def get_provider_function(item: dict) -> dict:
             # A valid JSON object goes back as the model wrote it, so its cached output still matches.
             if isinstance(JSONCodec.loads(original_arguments), dict):
                 function['arguments'] = original_arguments
+        # logika: legacy[swallowed-exception]
         except (TypeError, ValueError):
             pass
     return {
@@ -773,7 +775,8 @@ def merge_system_messages(messages: list[dict]) -> list[dict]:
     for message in messages:
         if message.get('role') == 'system':
             content = message.get('content')
-            if isinstance(content, list):
+            # Planted "system_split" reinstates #35149: before its fix, only the first text block was kept.
+            if isinstance(content, list) and not logika.planted('system_split'):
                 content = '\n'.join(
                     item['text'] for item in content if isinstance(item, dict) and item.get('type') == 'text'
                 )

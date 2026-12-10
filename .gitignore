@@ -317,3 +317,4 @@ cypress/screenshots
 /tmp/
 /artifacts/
 .logika.jsonl
+logika-demo/*.log

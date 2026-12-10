@@ -144,6 +144,7 @@
 		type FilesystemFile
 	} from '$lib/apis/machines';
 	import { generateOpenAIChatCompletion, getErrorMessage } from '$lib/apis/openai';
+	import { chatFailed, chatSend, chatShown, traceHeaders } from '$lib/logika';
 	import { processUrl, processWebSearch } from '$lib/apis/retrieval';
 	import {
 		getAndUpdateUserLocation,
@@ -4496,12 +4497,14 @@
 			message.meta = { ...message.meta, response_ended_at: Date.now() / 1000 };
 			if (shared) return;
 			if (message.error) {
+				chatFailed(message.id, message.error);
 				bridge?.update();
 				await processNextInQueue(chatId);
 				return;
 			}
 			const visibleContent =
 				getOutputText(message?.output) || removeAllDetails(message?.content ?? '');
+			chatShown(message.id, getOutputText(message?.output).length);
 
 			if ($settings.responseAutoCopy) {
 				copyToClipboard(visibleContent);
@@ -5608,6 +5611,12 @@
 			$config?.features?.enable_tool_servers && (model.info?.meta?.capabilities?.terminal ?? true);
 		const useChatVariablesFallback = !_chatId || $temporaryChat || isTemporaryChatId(_chatId);
 
+		chatSend(responseMessageId, {
+			model: model.id,
+			chat_id: _chatId || undefined,
+			files: (files ?? []).length,
+			stream
+		});
 		const res = await generateOpenAIChatCompletion(
 			localStorage.token,
 			{
@@ -5681,8 +5690,10 @@
 					follow_up_generation: $settings?.autoFollowUps ?? true
 				}
 			},
-			`${WEBUI_BASE_URL}/api`
+			`${WEBUI_BASE_URL}/api`,
+			traceHeaders(responseMessageId)
 		).catch(async (error) => {
+			chatFailed(responseMessageId, error);
 			console.log(error);
 
 			let errorMessage = error;
