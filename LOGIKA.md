@@ -71,6 +71,13 @@ cd backend && uvicorn open_webui.main:app
 `logika.json` names no Logika project: `logika login` (or `logika init`) in this repository signs in and picks or
 creates one, and writes its id there. `LOGIKA_PLANT` is for the demo only (below).
 
+**One project, two ledgers.** Open WebUI and the instrumented Ollama are one Logika project holding two ledgers,
+`open_webui` (this repository's `logika.json`) and `ollama` (Ollama's): sign both repositories in to the same project
+and run `logika sync` in each. Each process sends with an SDK key of its own ledger (`logika api keys create
+'{"ledger": "ollama", "env": "dev"}'`), so each span is judged by its own ledger, and a chat message's trace, from the
+page into Ollama's runner, reads as one journey in the console and in `logika query journey`. The demo gives Ollama
+its key as `LOGIKA_DEMO_OLLAMA_HEADERS` (the value `OTEL_EXPORTER_OTLP_HEADERS` takes), else the backend's.
+
 ## What is logged, and the rules over it
 
 | Event | Where | What it carries | Rule |
@@ -117,7 +124,6 @@ Logika caught 5/5 bugs, one of them live in this release with nothing planted. T
   `source_read` and the prompt's counts; whether the model actually called a file tool it was given is not judged.
 - **Providers other than Ollama** (the OpenAI-compatible connections) are not instrumented: `ollama_request` is the
   one outbound request with a rule.
-- **Ollama's spans are judged against this ledger** in `logika test`, which does not declare them, so its output
-  lists them as undeclared, and the ones it saw open in the capture as open. They are Ollama's, judged by its own
-  ledger in its own runs.
+- **Ollama's spans in a `logika test` capture** are not judged by this repository's run: they are Ollama's ledger's,
+  judged by the server against it once both services send with their own keys (above).
 - `logika check` holds the backend and frontend to the ledger; the 131 legacy markers are upstream's code as it was.

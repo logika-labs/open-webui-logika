@@ -27,8 +27,11 @@ if [ -n "${OTEL_EXPORTER_OTLP_HEADERS:-}" ]; then
   LOGIKA_BROWSER_KEY=${LOGIKA_BROWSER_KEY# }
 fi
 
-# Ollama reads its own ledger; Open WebUI reads the one at this repository's root.
+# Ollama reads its own ledger; Open WebUI reads the one at this repository's root. In a project holding both
+# ledgers, Ollama sends with its own ledger's SDK key (LOGIKA_DEMO_OLLAMA_HEADERS); under `logika test`, with the
+# capture's.
 OLLAMA_HOST=127.0.0.1:$ollama_port LOGIKA_LEDGER=$ollama_root/logika.json \
+  OTEL_EXPORTER_OTLP_HEADERS=${LOGIKA_DEMO_OLLAMA_HEADERS:-${OTEL_EXPORTER_OTLP_HEADERS:-}} \
   "$ollama_root/ollama" serve >"$logs/ollama.log" 2>&1 &
 ollama=$!
 (
